@@ -37,10 +37,19 @@ spec:
         extra:
           - name: positions
             mountPath: /var/lib/alloy
+          - name: proc
+            mountPath: /host/proc
+            readOnly: true
+          - name: sys
+            mountPath: /host/sys
+            readOnly: true
+          - name: root
+            mountPath: /host/root
+            readOnly: true
       resources:
         requests:
           cpu: 50m
-          memory: 128Mi
+          memory: 384Mi
         limits:
           memory: 512Mi
       configMap:
@@ -173,6 +182,51 @@ spec:
               url = "http://loki-headless.observability.svc.cluster.local:3100/loki/api/v1/push"
             }
           }
+
+          // Node metrics (replaces prometheus-node-exporter)
+          prometheus.exporter.unix "node" {
+            procfs_path = "/host/proc"
+            sysfs_path  = "/host/sys"
+            rootfs_path = "/host/root"
+            udev_data_path = "/host/root/run/udev/data"
+
+            filesystem {
+              mount_points_exclude = "^/(dev|proc|sys|var/lib/docker/.+|var/lib/kubelet/.+)($|/)"
+              fs_types_exclude     = "^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs)$"
+            }
+          }
+
+          prometheus.scrape "node" {
+            targets    = prometheus.exporter.unix.node.targets
+            forward_to = [prometheus.relabel.node.receiver]
+
+            scrape_interval = "1m"
+          }
+
+          prometheus.relabel "node" {
+            forward_to = [prometheus.remote_write.prometheus.receiver]
+
+            rule {
+              target_label = "job"
+              replacement  = "node-exporter"
+            }
+
+            rule {
+              target_label = "instance"
+              replacement  = sys.env("K8S_NODE_NAME")
+            }
+
+            rule {
+              target_label = "kubernetes_node"
+              replacement  = sys.env("K8S_NODE_NAME")
+            }
+          }
+
+          prometheus.remote_write "prometheus" {
+            endpoint {
+              url = "http://prometheus-prometheus.observability.svc.cluster.local:9090/api/v1/write"
+            }
+          }
     controller:
       type: daemonset
       volumes:
@@ -181,5 +235,17 @@ spec:
             hostPath:
               path: /var/lib/alloy
               type: DirectoryOrCreate
+          - name: proc
+            hostPath:
+              path: /proc
+              type: Directory
+          - name: sys
+            hostPath:
+              path: /sys
+              type: Directory
+          - name: root
+            hostPath:
+              path: /
+              type: Directory
     serviceMonitor:
       enabled: true
