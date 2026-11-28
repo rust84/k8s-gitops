@@ -12,6 +12,8 @@ spec:
   dependsOn:
     - name: loki
       namespace: *namespace
+    - name: kube-prometheus-stack
+      namespace: *namespace
   interval: 30m
   path: ./kubernetes/apps/observability/alloy/app
   prune: true
