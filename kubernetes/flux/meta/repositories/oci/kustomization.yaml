@@ -6,5 +6,6 @@ resources:
   - ./app-template.yaml
   - ./llmkube.yaml
   - ./memini.yaml
+  - ./recyclarr.yaml
   - ./toolhive-operator.yaml
   - ./toolhive-operator-crds.yaml
