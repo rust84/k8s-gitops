@@ -14,6 +14,11 @@
  * `directory` differs per packaging: git-sourced plugins use "checkout",
  * npm-sourced ones use "node_modules/<package>".
  *
+ * NOTE: this file is embedded in a ConfigMap that konflate interpolates
+ * (dollar-brace VAR syntax) across all rendered resources, so this script must
+ * not contain a dollar sign immediately followed by an opening brace — use
+ * string concatenation, not template literals.
+ *
  * Semantics (deliberate):
  * - The Git template wins for all top-level keys, including `pluginsEnabled`:
  *   a plugins toggle made in the web UI does not survive a restart. Git is the
@@ -45,12 +50,12 @@ import path from "node:path";
 
 const TEMPLATE_DIR = process.env.PASEO_TEMPLATE_DIR ?? "/etc/paseo-template";
 const OUTPUT_DIR = process.env.PASEO_RUNTIME_CONFIG_DIR ?? "/etc/paseo";
-const PASEO_HOME = process.env.PASEO_HOME ?? `${process.env.HOME}/.paseo`;
+const PASEO_HOME = process.env.PASEO_HOME ?? process.env.HOME + "/.paseo";
 const ATTEMPTS = Number(process.env.PASEO_BOOTSTRAP_ATTEMPTS ?? 30);
 const RETRY_SECONDS = Number(process.env.PASEO_BOOTSTRAP_RETRY_SECONDS ?? 60);
 const REINSTALL_LIMIT = 2; // remove+add cycles per failed plugin per boot, then leave it for the next restart
 
-const declared = () => JSON.parse(readFileSync(`${TEMPLATE_DIR}/plugins.json`, "utf8"));
+const declared = () => JSON.parse(readFileSync(TEMPLATE_DIR + "/plugins.json", "utf8"));
 
 /**
  * A candidate path qualifies if a parseable manifest exists there AND the
@@ -62,11 +67,11 @@ const declared = () => JSON.parse(readFileSync(`${TEMPLATE_DIR}/plugins.json`, "
  */
 function validCheckout(pluginId, candidate) {
   try {
-    const manifest = JSON.parse(readFileSync(`${candidate}/paseo-plugin.json`, "utf8"));
-    const root = realpathSync(`${PASEO_HOME}/plugins/${pluginId}`);
+    const manifest = JSON.parse(readFileSync(candidate + "/paseo-plugin.json", "utf8"));
+    const root = realpathSync(PASEO_HOME + "/plugins/" + pluginId);
     const resolved = realpathSync(candidate);
-    if (!manifest || !resolved.startsWith(`${root}${path.sep}`)) return null;
-    return { resolved, manifestId: manifest.id };
+    if (!manifest || !resolved.startsWith(root + path.sep)) return null;
+    return { resolved: resolved, manifestId: manifest.id };
   } catch {
     return null;
   }
@@ -85,7 +90,7 @@ function validCheckout(pluginId, candidate) {
  * server installs under the runtime id, so the path is still authoritative.
  */
 function discoverCheckout(pluginId, relativeDirectory, previousPath) {
-  const root = path.resolve(`${PASEO_HOME}/plugins/${pluginId}`);
+  const root = path.resolve(PASEO_HOME + "/plugins/" + pluginId);
   let chosen = previousPath ? validCheckout(pluginId, previousPath) : null;
   if (!chosen) {
     let entries;
@@ -105,7 +110,7 @@ function discoverCheckout(pluginId, relativeDirectory, previousPath) {
         } catch {
           // unreadable version dir; treat as oldest
         }
-        scored.push({ mtime, ...valid });
+        scored.push({ mtime: mtime, resolved: valid.resolved, manifestId: valid.manifestId });
       }
     }
     scored.sort((a, b) => b.mtime - a.mtime);
@@ -114,7 +119,7 @@ function discoverCheckout(pluginId, relativeDirectory, previousPath) {
   if (!chosen) return null;
   if (chosen.manifestId !== pluginId) {
     console.error(
-      `[bootstrap] warning: plugin "${pluginId}" manifest id is "${chosen.manifestId}"; check plugins.json`,
+      '[bootstrap] warning: plugin "' + pluginId + '" manifest id is "' + chosen.manifestId + '"; check plugins.json',
     );
   }
   return chosen.resolved;
@@ -122,12 +127,12 @@ function discoverCheckout(pluginId, relativeDirectory, previousPath) {
 
 /** Render the daemon startup config: Git template + discovered plugin paths. */
 function render() {
-  const config = JSON.parse(readFileSync(`${TEMPLATE_DIR}/paseo.json`, "utf8"));
+  const config = JSON.parse(readFileSync(TEMPLATE_DIR + "/paseo.json", "utf8"));
   // Keep plugins added at runtime that Git does not declare (additive-only;
   // see the removal note in the header).
   let previous = {};
   try {
-    previous = JSON.parse(readFileSync(`${PASEO_HOME}/config.json`, "utf8")).plugins ?? {};
+    previous = JSON.parse(readFileSync(PASEO_HOME + "/config.json", "utf8")).plugins ?? {};
   } catch {
     // first boot; no previous state
   }
@@ -146,10 +151,10 @@ function render() {
       delete plugins[pluginId];
     }
   }
-  writeFileSync(`${OUTPUT_DIR}/paseo.json`, `${JSON.stringify({ ...config, plugins }, null, 2)}\n`, {
+  writeFileSync(OUTPUT_DIR + "/paseo.json", JSON.stringify({ ...config, plugins }, null, 2) + "\n", {
     mode: 0o600,
   });
-  copyFileSync(`${TEMPLATE_DIR}/opencode.json`, `${OUTPUT_DIR}/opencode.json`);
+  copyFileSync(TEMPLATE_DIR + "/opencode.json", OUTPUT_DIR + "/opencode.json");
 }
 
 /**
@@ -183,7 +188,7 @@ function ensureInstalled(attempts = ATTEMPTS) {
     }
     execFileSync("sleep", ["5"]);
   }
-  console.error(`[bootstrap] daemon ready after ~${waited * 5}s`);
+  console.error("[bootstrap] daemon ready after ~" + waited * 5 + "s");
 
   const repairs = new Map(); // pluginId -> { reloaded: boolean, reinstalls: number }
 
@@ -211,7 +216,8 @@ function ensureInstalled(attempts = ATTEMPTS) {
     if (work.length === 0) {
       if (capped.length > 0) {
         console.error(
-          `[bootstrap] still failing after ${REINSTALL_LIMIT} reinstalls: ${capped.join(", ")}; leaving for the next pod restart`,
+          "[bootstrap] still failing after " + REINSTALL_LIMIT + " reinstalls: " + capped.join(", ") +
+            "; leaving for the next pod restart",
         );
       } else {
         console.error("[bootstrap] all declared plugins installed");
@@ -222,7 +228,7 @@ function ensureInstalled(attempts = ATTEMPTS) {
       const state = repairs.get(pluginId) ?? { reloaded: false, reinstalls: 0 };
       repairs.set(pluginId, state);
       if (action === "reload") {
-        console.error(`[bootstrap] plugin "${pluginId}" failed to start; reloading`);
+        console.error('[bootstrap] plugin "' + pluginId + '" failed to start; reloading');
         state.reloaded = true;
         try {
           execFileSync("paseo", ["plugin", "reload", pluginId], {
@@ -230,12 +236,12 @@ function ensureInstalled(attempts = ATTEMPTS) {
             stdio: ["ignore", "ignore", "pipe"],
           });
         } catch (err) {
-          console.error(`[bootstrap] reload attempt ${attempt} failed: ${err.message}`);
+          console.error("[bootstrap] reload attempt " + attempt + " failed: " + err.message);
         }
         continue;
       }
       if (action === "reinstall") {
-        console.error(`[bootstrap] plugin "${pluginId}" still failing after reload; reinstalling`);
+        console.error('[bootstrap] plugin "' + pluginId + '" still failing after reload; reinstalling');
         state.reinstalls += 1;
         try {
           execFileSync("paseo", ["plugin", "remove", pluginId], {
@@ -243,22 +249,22 @@ function ensureInstalled(attempts = ATTEMPTS) {
             stdio: ["ignore", "ignore", "pipe"],
           });
         } catch (err) {
-          console.error(`[bootstrap] remove attempt ${attempt} failed: ${err.message}`);
+          console.error("[bootstrap] remove attempt " + attempt + " failed: " + err.message);
           continue;
         }
       }
-      console.error(`[bootstrap] installing ${pluginId} from ${spec.source}`);
+      console.error("[bootstrap] installing " + pluginId + " from " + spec.source);
       try {
         execFileSync("paseo", ["plugin", "add", spec.source, "--id", pluginId], {
           timeout: 300_000,
           stdio: ["ignore", "ignore", "pipe"],
         });
       } catch (err) {
-        const detail = `${err.message} ${err.stderr?.toString() ?? ""}`;
+        const detail = err.message + " " + (err.stderr?.toString() ?? "");
         if (/already configured/.test(detail)) {
-          console.error(`[bootstrap] ${pluginId} already configured; treating as installed`);
+          console.error("[bootstrap] " + pluginId + " already configured; treating as installed");
         } else {
-          console.error(`[bootstrap] install attempt ${attempt} failed: ${detail.trim()}`);
+          console.error("[bootstrap] install attempt " + attempt + " failed: " + detail.trim());
         }
       }
     }

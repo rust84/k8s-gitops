@@ -51,8 +51,8 @@ spec:
               - /bin/sh
               - -ec
               - |
-                export HOME="${HOME:-/home/paseo}"
-                export PASEO_HOME="${PASEO_HOME:-${HOME}/.paseo}"
+                export HOME="$${HOME:-/home/paseo}"
+                export PASEO_HOME="$${PASEO_HOME:-$${HOME}/.paseo}"
                 # Fail-closed on purpose: a malformed template in Git aborts the
                 # container (Flux remediation retries + reloader pick it up once
                 # fixed) rather than silently starting the daemon with stale or
