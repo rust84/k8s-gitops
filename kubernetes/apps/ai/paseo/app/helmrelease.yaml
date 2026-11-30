@@ -39,6 +39,27 @@ spec:
             image:
               repository: ghcr.io/joryirving/paseo
               tag: 0.18.1@sha256:c3d71fa59a1c1b28d90a08e6d93e9725d17ce79a0fd6ee0d1916335da8c74c48
+            # paseo-start overwrites config.json from /etc/paseo on every start, which
+            # would erase plugin registrations the daemon manages on the PVC. Instead,
+            # bootstrap.mjs renders /etc/paseo (emptyDir) from the /etc/paseo-template
+            # ConfigMaps, discovering plugin install paths at boot so plugin updates
+            # never require config changes; then stock paseo-start runs unchanged.
+            # Declarative plugin bootstrap adapted from aumer-amr/labv2 (kubesearch).
+            command:
+              - /usr/bin/tini
+              - --
+              - /bin/sh
+              - -ec
+              - |
+                export HOME="$${HOME:-/home/paseo}"
+                export PASEO_HOME="$${PASEO_HOME:-$${HOME}/.paseo}"
+                # Fail-closed on purpose: a malformed template in Git aborts the
+                # container (Flux remediation retries + reloader pick it up once
+                # fixed) rather than silently starting the daemon with stale or
+                # missing plugin configuration.
+                /usr/local/bin/node /etc/paseo-template/bootstrap.mjs
+                /usr/local/bin/node /etc/paseo-template/bootstrap.mjs --install &
+                exec /usr/local/bin/paseo-start
             env:
               TZ: ${TZ}
               PASEO_LISTEN: 0.0.0.0:6767
@@ -130,6 +151,10 @@ spec:
               items:
                 - key: paseo.json
                   path: paseo.json
+                - key: plugins.json
+                  path: plugins.json
+                - key: bootstrap.mjs
+                  path: bootstrap.mjs
           - configMap:
               name: opencode-config
               items:
@@ -138,8 +163,14 @@ spec:
         advancedMounts:
           paseo:
             app:
-              - path: /etc/paseo
+              - path: /etc/paseo-template
                 readOnly: true
+      runtime-config:
+        type: emptyDir
+        advancedMounts:
+          paseo:
+            app:
+              - path: /etc/paseo
       tmp:
         type: emptyDir
         globalMounts:

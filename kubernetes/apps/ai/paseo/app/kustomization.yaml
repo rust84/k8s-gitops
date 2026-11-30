@@ -12,5 +12,7 @@ configMapGenerator:
   - name: paseo-config
     files:
       - paseo.json=./config/paseo.json
+      - plugins.json=./config/plugins.json
+      - bootstrap.mjs=./config/bootstrap.mjs
 generatorOptions:
   disableNameSuffixHash: true

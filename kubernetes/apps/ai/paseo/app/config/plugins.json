@@ -1,0 +1,4 @@
+{
+  "better-paseo": { "source": "roundreddot/better-paseo", "directory": "checkout" },
+  "genui": { "source": "anh-chu/genui", "directory": "node_modules/paseo-plugin-genui" }
+}
