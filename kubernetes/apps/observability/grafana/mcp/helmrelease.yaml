@@ -33,7 +33,7 @@ spec:
           app:
             image:
               repository: docker.io/grafana/mcp-grafana
-              tag: 2.4.0
+              tag: 2.5.0
             args:
               - "-t"
               - "sse"
