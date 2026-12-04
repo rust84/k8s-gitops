@@ -102,6 +102,6 @@ jobs:
           evidence-providers-file: .github/konflate-evidence-providers.json
           on-model-failure: notice
           inline-findings: "true"
-          publish-mode: review_verdict
+          publish-mode: comment
           repository-skills: "true"
           upstream-link-mode: togithub
