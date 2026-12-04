@@ -41,7 +41,7 @@ spec:
           postgres:
             image:
               repository: docker.io/prodrigestivill/postgres-backup-local
-              tag: 16@sha256:a0103fbce0c48ccc7693ddbb2a2bfa733048db845354f635efef9e4566de185d
+              tag: 16@sha256:3bf33549cd42c2556b6d3024e52ec2f97ab7e2be4d6f9a656baed100336daea3
             command:
               - /bin/bash
               - -x
