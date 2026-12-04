@@ -56,7 +56,7 @@ jobs:
 
       - name: Analyze PR with reusable AI reviewer
         id: analyze
-        uses: misospace/pr-reviewer-action@3d354d4ccf6ccdeaf1ad7a9547775426f25a0216 # v3.10.0
+        uses: misospace/pr-reviewer-action@7a1a4d8e61f3c18687696919d55b6369794a6f1f # v3.11.2
         env:
           # Pin the stale-review gate to the resolved head SHA.
           PR_REVIEWER_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha || steps.prctx.outputs.head_sha }}
