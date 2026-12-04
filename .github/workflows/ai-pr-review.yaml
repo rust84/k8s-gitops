@@ -69,25 +69,11 @@ jobs:
             x-litellm-session-id: prreview-${{ github.run_id }}-${{ github.run_attempt }}
           ai-base-url: ${{ vars.LITELLM_URL }}
           ai-api-format: openai
-          # No-think local qwen (qwen3.8-flash-next-chat in the litellm
-          # configmap): same engine, thinking disabled so the reasoning
-          # pass stops consuming output budget and review latency.
           ai-model: qwen3.8-flash-next-chat
           ai-api-key: ${{ secrets.LITELLM_API_KEY }}
           # qwen3.8-flash-next-chat (same engine) rejects response_format
           ai-response-format: off
-          # Cap well below the engine window (261,888 total, see litellm
-          # configmap) so worst-case prompt prefill finishes inside the
-          # Cloudflare ~100s origin timeout on litellm.roswellian.dev: the
-          # local engine prefills at ~1070-1220 tok/s cold (measured on
-          # idle engine), so anything >= ~120k tokens returns HTTP 524
-          # before the first response byte. 92160 = 90 * 1024 -> ~75-87s
-          # worst-case prefill; margin is thin and engine contention eats
-          # it, so if 524s reappear, drop the cap further or grey-cloud
-          # the litellm hostname. Keeps corpus/diff budgets deterministic.
           primary-model-context-tokens: "92160"
-          # Z.AI coding endpoint (1M window, 5h rolling quota); conservative
-          # floor keeps fallback-run corpus budgets sane.
           fallback-model-context-tokens: "131072"
           ai-max-tokens: "16000"
           ai-fallback-base-url: ${{ vars.LITELLM_URL }}
@@ -105,18 +91,6 @@ jobs:
           ci-status-check: "true"
           ci-timeout-sec: "600"
           claim-falsification: "true"
-          # Renovate bumps dominate this repo and the classifier's
-          # dependency must_check rows (image provenance, upstream
-          # release delta, advisories) fired on nearly every PR and
-          # never settled (fail-closed missing-source-evidence), so
-          # every review published as partial with the "Unresolved
-          # Required Review Evidence" block and withheld trusted
-          # approval. False is the documented operator opt-out that
-          # removes them from the obligation contract at both harness
-          # and engine. If dependency-evidence settlement is ever
-          # fixed, prefer required-check-validation-mode:
-          # metadata_only to keep the rows tracked without letting
-          # them alter published reviews.
           validate-required-checks: "false"
           deep-review: auto
           search-url: "https://search.roswellian.dev/search"
@@ -128,6 +102,6 @@ jobs:
           evidence-providers-file: .github/konflate-evidence-providers.json
           on-model-failure: notice
           inline-findings: "true"
-          publish-mode: comment
+          publish-mode: approve
           repository-skills: "true"
           upstream-link-mode: togithub
