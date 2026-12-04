@@ -74,6 +74,17 @@
       ],
       "group": { "commitMessageTopic": "{{{groupName}}} group" },
       "separateMinorPatch": false
+    },
+    {
+      "description": "Intel Device Plugins Operator and GPU plugins",
+      "groupName": "Intel Device Plugins",
+      "matchDatasources": ["docker", "helm"],
+      "matchPackageNames": [
+        "intel-device-plugins-operator",
+        "intel-device-plugins-gpu"
+      ],
+      "group": { "commitMessageTopic": "{{{groupName}}} group" },
+      "separateMinorPatch": false
     }
   ]
 }
