@@ -133,6 +133,9 @@ spec:
                 accessModes: ["ReadWriteOnce"]
                 resources:
                   requests:
-                    storage: 100Gi # ignored
-                storageClassName: "openebs-hostpath"
+                    storage: 100Gi
+                # ceph-filesystem instead of openebs-hostpath: unpack I/O lands on
+                # the dedicated 990 PRO OSD disks instead of the system disk that
+                # hosts etcd on k8s-1 (see etcdHighNumberOfFailedGRPCRequests)
+                storageClassName: "ceph-filesystem"
                 volumeMode: Filesystem
