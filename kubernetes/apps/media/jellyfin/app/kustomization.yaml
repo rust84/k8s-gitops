@@ -2,3 +2,15 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - helmrelease.yaml
+patches:
+  # TEMP(2026-12-07): pause volsync backup — the Dec 6 snapshot clone has ext4 directory
+  # checksum corruption (EBADMSG on kubelet mount, kernel asks for e2fsck -D), leaving the
+  # mover pod stuck in ContainerCreating for 47h and the sync wedged SyncInProgress.
+  # Pausing makes the controller abandon the stuck mover so a fresh snapshot+clone can be
+  # taken (unpause + earlier schedule in the follow-up commit). Remove once a good backup
+  # completes.
+  # kind-only target: name matching against the literal "${APP}" placeholder fails at
+  # kustomize stage; safe because this build contains exactly one ReplicationSource.
+  - path: pause-patch.yaml
+    target:
+      kind: ReplicationSource

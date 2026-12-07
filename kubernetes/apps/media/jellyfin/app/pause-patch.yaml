@@ -1,0 +1,10 @@
+---
+# TEMP(2026-12-07): see kustomization.yaml in this dir — pauses the jellyfin volsync
+# backup to abandon a wedged sync whose snapshot clone is ext4-corrupted. Remove once a
+# good backup completes.
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: ${APP}
+spec:
+  paused: true
