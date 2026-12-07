@@ -25,6 +25,7 @@ spec:
       plex:
         annotations:
           reloader.stakater.com/auto: "true"
+          k8s-gitops/restartedAt: "2026-12-07T22:56:00Z"
         containers:
           app:
             image:
