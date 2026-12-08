@@ -3,14 +3,12 @@ kind: Kustomization
 resources:
   - helmrelease.yaml
 patches:
-  # TEMP(2026-12-07): pause volsync backup — the Dec 6 snapshot clone has ext4 directory
-  # checksum corruption (EBADMSG on kubelet mount, kernel asks for e2fsck -D), leaving the
-  # mover pod stuck in ContainerCreating for 47h and the sync wedged SyncInProgress.
-  # Pausing makes the controller abandon the stuck mover so a fresh snapshot+clone can be
-  # taken (unpause + earlier schedule in the follow-up commit). Remove once a good backup
-  # completes.
+  # TEMP(2026-12-07): fires the jellyfin backup early (00:20) once the corrupted Dec 6
+  # snapshot clone (volsync-jellyfin-src PVC + torn snapshot + wedged mover job) has been
+  # manually deleted, so VolSync takes a FRESH snapshot+clone. See commit history; revert
+  # to no patches once a good backup completes.
   # kind-only target: name matching against the literal "${APP}" placeholder fails at
   # kustomize stage; safe because this build contains exactly one ReplicationSource.
-  - path: pause-patch.yaml
+  - path: schedule-patch.yaml
     target:
       kind: ReplicationSource
