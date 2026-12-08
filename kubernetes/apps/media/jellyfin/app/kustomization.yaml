@@ -2,13 +2,3 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - helmrelease.yaml
-patches:
-  # TEMP(2026-12-07): fires the jellyfin backup early (00:20) once the corrupted Dec 6
-  # snapshot clone (volsync-jellyfin-src PVC + torn snapshot + wedged mover job) has been
-  # manually deleted, so VolSync takes a FRESH snapshot+clone. See commit history; revert
-  # to no patches once a good backup completes.
-  # kind-only target: name matching against the literal "${APP}" placeholder fails at
-  # kustomize stage; safe because this build contains exactly one ReplicationSource.
-  - path: schedule-patch.yaml
-    target:
-      kind: ReplicationSource
