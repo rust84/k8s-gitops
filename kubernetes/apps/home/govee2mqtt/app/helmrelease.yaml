@@ -24,6 +24,7 @@ spec:
           reloader.stakater.com/auto: "true"
         pod:
           annotations:
+            openclaw.dev/restartedAt: "2026-12-10T23:35:00Z"
             k8s.v1.cni.cncf.io/networks: |
               [{
                 "name": "multus-iot",
