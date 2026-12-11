@@ -13,6 +13,17 @@
       "separateMinorPatch": false
     },
     {
+      "description": "Dragonfly Operator and CRDs",
+      "groupName": "Dragonfly Operator",
+      "matchDatasources": ["docker", "github-releases"],
+      "matchPackageNames": [
+        "ghcr.io/dragonflydb/operator",
+        "dragonflydb/dragonfly-operator"
+      ],
+      "group": { "commitMessageTopic": "{{{groupName}}} group" },
+      "separateMinorPatch": false
+    },
+    {
       "description": "Flux Operator and Instances",
       "groupName": "Flux",
       "matchDatasources": ["docker", "helm"],
