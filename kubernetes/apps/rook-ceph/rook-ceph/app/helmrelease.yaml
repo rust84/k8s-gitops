@@ -35,8 +35,6 @@ spec:
     # release. Without it, PVC attach/detach breaks (rook/rook#17644).
     csi:
       installCsiOperator: true
-      serviceMonitor:
-        enabled: true
     enableDiscoveryDaemon: true
     monitoring:
       enabled: true

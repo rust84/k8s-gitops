@@ -27,12 +27,6 @@ spec:
   dependsOn:
     - name: rook-ceph-operator
       namespace: rook-ceph
-  # Rook v1.20 breaking change: ceph-csi-operator (installed by the rook-ceph
-  # chart via csi.installCsiOperator) consumes the OperatorConfig + Driver CRs
-  # this chart creates. Driver names MUST match the provisioner names Rook uses
-  # in StorageClasses/VolumeSnapshotClasses. Without this release the CSI
-  # controller-plugin Deployments never get their ServiceAccounts and all PVC
-  # attach/detach breaks (rook/rook#17644).
   values:
     operatorConfig:
       namespace: rook-ceph
