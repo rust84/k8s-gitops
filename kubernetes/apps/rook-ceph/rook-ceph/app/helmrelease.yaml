@@ -11,7 +11,7 @@ spec:
   chart:
     spec:
       chart: rook-ceph
-      version: 1.21.3
+      version: 1.21.4
       sourceRef:
         kind: HelmRepository
         name: rook-ceph
@@ -35,8 +35,6 @@ spec:
     # release. Without it, PVC attach/detach breaks (rook/rook#17644).
     csi:
       installCsiOperator: true
-      serviceMonitor:
-        enabled: true
     enableDiscoveryDaemon: true
     monitoring:
       enabled: true
