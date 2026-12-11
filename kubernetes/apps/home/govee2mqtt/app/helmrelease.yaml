@@ -24,7 +24,6 @@ spec:
           reloader.stakater.com/auto: "true"
         pod:
           annotations:
-            openclaw.dev/restartedAt: "2026-12-10T23:35:00Z"
             k8s.v1.cni.cncf.io/networks: |
               [{
                 "name": "multus-iot",
@@ -44,8 +43,8 @@ spec:
               - secretRef:
                   name: govee2mqtt-secret
             image:
-              repository: ghcr.io/wez/govee2mqtt
-              tag: latest@sha256:d5427fa1524e3e6f87c59e5cbc59e782036a2b5274e4f96cfb581d844aa2b6dc
+              repository: ghcr.io/fleshinachair/govee2mqtt-revived
+              tag: standalone-2026.12.09.1942@sha256:116ac64faeaff6dba0d1b21b6b52d5c38d22d681f9bbf74fd08ad4847bb10028
             probes:
               liveness:
                 enabled: true
@@ -61,9 +60,9 @@ spec:
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
-        runAsUser: 568
-        runAsGroup: 568
-        fsGroup: 568
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
 
     service:
