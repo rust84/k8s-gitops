@@ -102,7 +102,7 @@ data:
           supports_reasoning: true
           supports_vision: true
         litellm_params:
-          model: openai/qwen4-35b-a3b
+          model: openai/qwen4-35b
           api_base: http://local-ai.russhome.xyz:8080/v1
           api_key: "dummy"
 
