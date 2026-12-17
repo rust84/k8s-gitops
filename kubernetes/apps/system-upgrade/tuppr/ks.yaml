@@ -48,4 +48,4 @@ spec:
       # renovate: depName=ghcr.io/siderolabs/talos datasource=docker
       TALOS_VERSION: v1.14.8
       # renovate: depName=ghcr.io/siderolabs/kubelet datasource=docker
-      KUBERNETES_VERSION: v1.37.4
+      KUBERNETES_VERSION: v1.38.0
