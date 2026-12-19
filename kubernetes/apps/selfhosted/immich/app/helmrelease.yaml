@@ -188,6 +188,8 @@ spec:
           immich:
             main:
               - path: /cache
+            microservices:
+              - path: /cache
       machine-learning-cache:
         type: persistentVolumeClaim
         storageClass: ceph-block
