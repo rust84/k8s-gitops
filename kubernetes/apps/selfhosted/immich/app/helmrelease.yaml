@@ -181,8 +181,9 @@ spec:
               - path: *pvc
       cache:
         type: persistentVolumeClaim
-        storageClass: ceph-block
-        accessMode: ReadWriteOnce
+        storageClass: ceph-filesystem
+        volumeMode: Filesystem
+        accessMode: ReadWriteMany
         size: 5Gi
         advancedMounts:
           immich:
