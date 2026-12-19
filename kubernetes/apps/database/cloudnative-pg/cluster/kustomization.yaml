@@ -6,5 +6,6 @@ namespace: database
 resources:
   - ./cluster.yaml
   - ./cluster-immich.yaml
+  - ./objectstore-immich.yaml
   - ./prometheusrule.yaml
   - ./scheduledbackup.yaml
