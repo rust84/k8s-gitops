@@ -15,7 +15,7 @@ spec:
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
 metadata:
-  name: immich-daily-backup
+  name: immich-v5-daily-backup
 spec:
   schedule: "@daily"
   immediate: true
