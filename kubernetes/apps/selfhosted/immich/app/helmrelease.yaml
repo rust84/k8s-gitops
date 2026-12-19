@@ -125,9 +125,8 @@ spec:
               MPLCONFIGDIR: "/cache/matplotlib"
               # ML cache folder paths
               MACHINE_LEARNING_CACHE_FOLDER: "/cache"
+              MACHINE_LEARNING_MODEL_REVISION: v2
               TRANSFORMERS_CACHE: "/cache"
-              MACHINE_LEARNING_PRELOAD__CLIP__TEXTUAL: ViT-B-16-SigLIP2__webli
-              MACHINE_LEARNING_PRELOAD__CLIP__VISUAL: ViT-B-16-SigLIP2__webli
             resources:
               limits:
                 memory: 4000Mi
@@ -214,14 +213,6 @@ spec:
                 subPath: geocoding
               - path: /usr/src/app/.transformers_cache
                 subPath: transformers
-      # Intel GPU device for QSV transcoding
-      dri:
-        type: hostPath
-        hostPath: /dev/dri
-        advancedMounts:
-          immich:
-            main:
-              - path: /dev/dri
     defaultPodOptions:
       automountServiceAccountToken: false
       enableServiceLinks: false
