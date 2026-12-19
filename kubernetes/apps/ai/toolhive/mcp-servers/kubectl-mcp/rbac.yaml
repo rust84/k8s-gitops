@@ -89,6 +89,7 @@ rules:
       - apiregistration.k8s.io
       - apps
       - autoscaling
+      - barmancloud.cnpg.io
       - batch
       - ceph.rook.io
       - cert-manager.io
