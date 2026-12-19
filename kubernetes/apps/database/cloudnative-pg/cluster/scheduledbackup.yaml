@@ -21,4 +21,4 @@ spec:
   immediate: true
   backupOwnerReference: self
   cluster:
-    name: postgres-immich
+    name: postgres-immich-v5
