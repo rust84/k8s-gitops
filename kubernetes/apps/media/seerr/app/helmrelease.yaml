@@ -26,7 +26,7 @@ spec:
           app:
             image:
               repository: ghcr.io/seerr-team/seerr
-              tag: develop@sha256:f027acb3697996850088bb65ce23ce0b501aae6e0425d102124ebd0124622fda
+              tag: develop@sha256:dc5f92d748e8d28ff64bcd8bcfe516a2a1b2f66637343b683f1021ab708a3ed1
             env:
               TZ: "${TZ}"
               LOG_LEVEL: "info"
