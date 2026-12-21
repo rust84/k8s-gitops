@@ -71,9 +71,11 @@ jobs:
           ai-api-format: openai
           ai-model: qwen3.8-flash-next-chat
           ai-api-key: ${{ secrets.LITELLM_API_KEY }}
-          # qwen3.8-flash-next-chat (same engine) rejects response_format
+          # response_format stays off on purpose: grammar-constrained
+          # decoding bypasses faf's two-stage lm-head (slower decode).
           ai-response-format: off
-          primary-model-context-tokens: "92160"
+          # Twin window is 245,760 input; 204,800 + 16,000 output fits.
+          primary-model-context-tokens: "204800"
           fallback-model-context-tokens: "131072"
           ai-max-tokens: "16000"
           ai-fallback-base-url: ${{ vars.LITELLM_URL }}
@@ -94,11 +96,10 @@ jobs:
           validate-required-checks: "false"
           deep-review: auto
           search-url: "https://search.roswellian.dev/search"
-          tool-allowed-gh-api-repos: "*"
+          tool-allowed-gh-api-repos: "rust84/k8s-gitops"
           tool-mcp-servers: "konflate=${{ vars.KONFLATE_URL }}"
           system-prompt-file: .agents/instructions/pr-review.instructions.md
           system-prompt-mode: append
-          standards-file-candidates: "AGENTS.md"
           evidence-providers-file: .github/konflate-evidence-providers.json
           on-model-failure: notice
           inline-findings: "true"
