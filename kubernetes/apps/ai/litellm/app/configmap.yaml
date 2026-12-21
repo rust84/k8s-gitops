@@ -47,10 +47,11 @@ data:
           cache_creation_input_token_cost: 0.0000001250
           cache_read_input_token_cost: 0.0000000125
           output_cost_per_token: 0.0000004999
-          # Engine (llama.cpp on the Strix box) runs a 261,888-token window;
-          # keep input + output inside it.
-          max_input_tokens: 245760
-          max_output_tokens: 16128
+          # Engine (faf on the Strix box) runs a 524,288-token window
+          # (262,144 native x rope-yarn-factor 2); keep input + output
+          # inside it.
+          max_input_tokens: 491520
+          max_output_tokens: 32768
           supports_function_calling: true
           supports_reasoning: true
           supports_vision: true
@@ -70,6 +71,9 @@ data:
           cache_creation_input_token_cost: 0.0000001250
           cache_read_input_token_cost: 0.0000000125
           output_cost_per_token: 0.0000004999
+          # Narrower than the parent by design: review calls never need
+          # the YaRN window, and the smaller budget keeps sessions on
+          # the engine's native 262k.
           max_input_tokens: 245760
           max_output_tokens: 16128
           supports_function_calling: true
@@ -96,8 +100,9 @@ data:
           cache_creation_input_token_cost: 0.0000001250
           cache_read_input_token_cost: 0.0000000125
           output_cost_per_token: 0.0000004999
-          max_input_tokens: 245760
-          max_output_tokens: 16128
+          # faf qwen4-35b-a3b profile: 1,048,576 native (rope-yarn-factor 1).
+          max_input_tokens: 1015808
+          max_output_tokens: 32768
           supports_function_calling: true
           supports_reasoning: true
           supports_vision: true
