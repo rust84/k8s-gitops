@@ -38,7 +38,7 @@ spec:
           app:
             image:
               repository: ghcr.io/joryirving/paseo
-              tag: 0.21.5@sha256:1b266f9c18691f80ec217bcda73392d46b1a28b2060eb6fa9b7b22b5f5e17043
+              tag: 0.22.3@sha256:ca1cb564531e6353e5f3b2971182fdeeddbc92f4a9544c95511d90d8713808a8
             # paseo-start overwrites config.json from /etc/paseo on every start, which
             # would erase plugin registrations the daemon manages on the PVC. Instead,
             # bootstrap.mjs renders /etc/paseo (emptyDir) from the /etc/paseo-template
