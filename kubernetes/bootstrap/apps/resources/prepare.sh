@@ -50,7 +50,7 @@ function apply_prometheus_crds() {
     gum "${LOG_ARGS[@]}" debug "Applying Prometheus CRDs"
 
     # renovate: datasource=github-releases depName=prometheus-operator/prometheus-operator
-    local -r version=v0.80.0
+    local -r version=v0.96.0
     local resources crds
 
     # Fetch resources using kustomize build
