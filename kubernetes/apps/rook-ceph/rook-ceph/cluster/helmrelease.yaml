@@ -51,7 +51,7 @@ spec:
     # both at once.
     cephImage:
       repository: quay.io/ceph/ceph
-      tag: v20.2.5@sha256:4337ac8ac81d40df136e5eac92ca53bb52360a5e039f3d1f7935e729eb5ef42c
+      tag: v21.2.2@sha256:f2b9ba5d37f385a605906d879ff33f680efcd7293f32739305e589a5a3cfdefb
     cephClusterSpec:
       cephConfig:
         global:
