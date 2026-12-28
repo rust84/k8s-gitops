@@ -6,7 +6,7 @@ metadata:
   name: kubesearch
   namespace: ai
 spec:
-  image: ghcr.io/rust84/kubesearch-mcp-server:latest@sha256:fe8737fcab30cddbc9edca2e09afc3088c016fe8ca1d4cc83d1393ea57d823fe
+  image: ghcr.io/rust84/kubesearch-mcp-server:latest@sha256:df673c67b6d912a648a8b8ef8c172e572a070e9d94aa2eee267ac9ebb2aea234
   # MCP server speaks stdio natively; Toolhive proxies to streamable-http.
   transport: stdio
   proxyMode: streamable-http
