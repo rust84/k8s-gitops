@@ -27,6 +27,12 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["onerahmet/openai-whisper-asr-webservice"],
       "allowedVersions": "<2"
+    },
+    {
+      "description": ["qBittorrent 5.3.2 is not whitelisted for RED; stay on 5.3.1"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/home-operations/qbittorrent-libtorrentv1"],
+      "allowedVersions": "5.3.1"
     }
   ]
 }
