@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+# Reference copy for Russell's k8s-gitops repo: wire this in as
+# kubernetes/apps/home/theo/ks.yaml (path ./kubernetes/apps/home/theo/app) and
+# let Flux apply it via GitOps. The manifests in this repo are NOT applied by
+# this task; applying to the cluster stays the owner's change in that repo.
+# ${SECRET_DOMAIN} in the referenced manifests is substituted by the cluster-level
+# postBuild wiring in k8s-gitops; a verbatim copy without it renders literally.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app theo
+  namespace: &namespace home
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: cloudnative-pg-cluster
+      namespace: database
+    - name: external-secrets
+      namespace: external-secrets
+  interval: 1h
+  path: ./kubernetes/apps/home/theo/app
+  postBuild:
+    substitute:
+      APP: *app
+  prune: true
+  retryInterval: 2m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: *namespace
+  timeout: 5m
+  wait: false
