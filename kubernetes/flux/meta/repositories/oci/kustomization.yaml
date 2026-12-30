@@ -6,6 +6,8 @@ resources:
   - ./app-template.yaml
   - ./llmkube.yaml
   - ./memini.yaml
+  - ./pocket-id-instance.yaml
+  - ./pocket-id-operator.yaml
   - ./recyclarr.yaml
   - ./toolhive-operator.yaml
   - ./toolhive-operator-crds.yaml

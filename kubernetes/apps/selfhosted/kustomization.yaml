@@ -11,6 +11,7 @@ resources:
   - ./karakeep/ks.yaml
   - ./ntfy/ks.yaml
   - ./paperless/ks.yaml
+  - ./pocket-id/ks.yaml
   - ./joplin/ks.yaml
   - ./monica/ks.yaml
   - ./radicale/ks.yaml
