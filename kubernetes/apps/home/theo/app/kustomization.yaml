@@ -1,0 +1,10 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./externalsecret.yaml
+  - ./helmrelease.yaml
+# ks.yaml is a reference Flux Kustomization for the k8s-gitops repo (wired in
+# there as kubernetes/apps/home/theo/ks.yaml); it is not an app resource and
+# is deliberately not listed here.

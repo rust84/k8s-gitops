@@ -11,4 +11,5 @@ resources:
   - ./govee2mqtt/ks.yaml
   - ./home-assistant/ks.yaml
   - ./node-red/ks.yaml
+  - ./theo/ks.yaml
   - ./zigbee2mqtt/ks.yaml

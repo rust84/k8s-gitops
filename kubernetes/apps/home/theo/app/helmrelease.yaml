@@ -1,0 +1,129 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app theo
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  values:
+    controllers:
+      api:
+        initContainers:
+          init-db:
+            image:
+              repository: ghcr.io/home-operations/postgres-init
+              tag: 17
+            envFrom: &envFrom
+              - secretRef:
+                  name: theo-secret
+        containers:
+          api:
+            image:
+              repository: ghcr.io/rust84/theo-api
+              # Owner pins the digest here after first publish, per house convention.
+              tag: main
+            env:
+              # Pins the dev-only auth bypass guard off even if AUTH_BYPASS_SUBJECTS
+              # ever leaks into the environment.
+              NODE_ENV: production
+            envFrom: *envFrom
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities: { drop: ["ALL"] }
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 8787
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 8787
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 512Mi
+      web:
+        containers:
+          web:
+            image:
+              repository: ghcr.io/rust84/theo-web
+              # Owner pins the digest here after first publish, per house convention.
+              tag: main
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 80
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 80
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 128Mi
+    service:
+      api:
+        controller: api
+        ports:
+          http:
+            port: 8787
+            primary: true
+      web:
+        controller: web
+        ports:
+          http:
+            port: 80
+            primary: true
+    route:
+      app:
+        hostnames:
+          - "theo.${SECRET_DOMAIN}"
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /api
+            backendRefs:
+              - identifier: api
+                port: 8787
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /auth
+            backendRefs:
+              - identifier: api
+                port: 8787
+          - backendRefs:
+              - identifier: web
+                port: 80
