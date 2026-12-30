@@ -34,6 +34,7 @@ spec:
               repository: ghcr.io/rust84/theo-api
               # Owner pins the digest here after first publish, per house convention.
               tag: main
+              pullPolicy: Always
             env:
               # Pins the dev-only auth bypass guard off even if AUTH_BYPASS_SUBJECTS
               # ever leaks into the environment.
@@ -69,6 +70,7 @@ spec:
               repository: ghcr.io/rust84/theo-web
               # Owner pins the digest here after first publish, per house convention.
               tag: main
+              pullPolicy: Always
             probes:
               liveness:
                 enabled: true
