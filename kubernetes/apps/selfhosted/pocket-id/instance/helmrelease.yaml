@@ -1,0 +1,63 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: pocket-id-instance
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: pocket-id-instance
+    namespace: flux-system
+  dependsOn:
+    - name: pocket-id-operator
+      namespace: selfhosted
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    instance:
+      enabled: true
+      name: pocket-id
+      serviceMonitor:
+        enabled: true
+      spec:
+        appUrl: https://pocket-id.${SECRET_DOMAIN}
+        timezone: ${TZ}
+        encryptionKey:
+          valueFrom:
+            secretKeyRef:
+              name: pocket-id-secret
+              key: ENCRYPTION_KEY
+        route:
+          enabled: true
+          parentRefs:
+            - name: envoy-external
+              namespace: network
+              sectionName: https
+        persistence:
+          enabled: true
+        metrics:
+          enabled: true
+        uiConfigDisabled: true
+        versionCheckDisabled: true
+        analyticsDisabled: true
+        logging:
+          json: true
+        ui:
+          sessionDuration: 10080
+        userManagement:
+          allowUserSignups: "disabled"
+          allowOwnAccountEdit: false
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 512Mi
