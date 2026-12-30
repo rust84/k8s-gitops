@@ -67,7 +67,7 @@ spec:
           web:
             image:
               repository: ghcr.io/rust84/theo-web
-              tag: main@sha256:808089460e9f3ec5beed84fff3497efff7d82b44fa134a07b19e028267b05d13
+              tag: main@sha256:69c05834aea00230326fdbee5becfd887b3710723f232e506ec22e1311c22e14
               pullPolicy: Always
             probes:
               liveness:
