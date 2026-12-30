@@ -32,7 +32,7 @@ spec:
           api:
             image:
               repository: ghcr.io/rust84/theo-api
-              tag: main@sha256:475a854e9d2cd4d6c200258c23a0c01c673f346999cd24a5111334eafd9c0f81
+              tag: main@sha256:31ecc5af2ff9a45daa6b9143d313557873a03dd289ad15afbd9e2c473e8e9ebe
               pullPolicy: Always
             env:
               # Pins the dev-only auth bypass guard off even if AUTH_BYPASS_SUBJECTS
@@ -67,7 +67,7 @@ spec:
           web:
             image:
               repository: ghcr.io/rust84/theo-web
-              tag: main@sha256:69c05834aea00230326fdbee5becfd887b3710723f232e506ec22e1311c22e14
+              tag: main@sha256:9503270db789911eb691f5b91642261adac270859f6189612000a9163e4b6254
               pullPolicy: Always
             probes:
               liveness:
