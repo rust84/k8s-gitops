@@ -32,8 +32,8 @@ spec:
           api:
             image:
               repository: ghcr.io/rust84/theo-api
-              # Owner pins the digest here after first publish, per house convention.
-              tag: main
+              # Pinned per house convention (Spegel's resolve serves stale mutable tags).
+              tag: main@sha256:475a854e9d2cd4d6c200258c23a0c01c673f346999cd24a5111334eafd9c0f81
               pullPolicy: Always
             env:
               # Pins the dev-only auth bypass guard off even if AUTH_BYPASS_SUBJECTS
@@ -68,8 +68,8 @@ spec:
           web:
             image:
               repository: ghcr.io/rust84/theo-web
-              # Owner pins the digest here after first publish, per house convention.
-              tag: main
+              # Pinned per house convention (Spegel's resolve serves stale mutable tags).
+              tag: main@sha256:808089460e9f3ec5beed84fff3497efff7d82b44fa134a07b19e028267b05d13
               pullPolicy: Always
             probes:
               liveness:
