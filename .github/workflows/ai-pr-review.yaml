@@ -69,15 +69,14 @@ jobs:
             x-litellm-session-id: prreview-${{ github.run_id }}-${{ github.run_attempt }}
           ai-base-url: ${{ vars.LITELLM_URL }}
           ai-api-format: openai
-          ai-model: qwen3.8-flash-next-chat
+          ai-model: mistral5-nano-chat
           ai-api-key: ${{ secrets.LITELLM_API_KEY }}
           # response_format stays off on purpose: grammar-constrained
           # decoding bypasses faf's two-stage lm-head (slower decode).
           ai-response-format: off
-          # Twin window is 245,760 input; 204,800 + 16,000 output fits.
-          primary-model-context-tokens: "204800"
-          fallback-model-context-tokens: "131072"
-          ai-max-tokens: "16000"
+          primary-model-context-tokens: "1032192"
+          fallback-model-context-tokens: "1000000"
+          ai-max-tokens: "16384"
           ai-fallback-base-url: ${{ vars.LITELLM_URL }}
           ai-fallback-api-format: openai
           ai-fallback-model: glm-5.3-flash

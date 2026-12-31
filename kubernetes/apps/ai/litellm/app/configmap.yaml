@@ -40,6 +40,50 @@ data:
           api_base: http://local-ai.russhome.xyz:8080/v1
           api_key: "dummy"
 
+      - model_name: mistral5-nano
+        model_info:
+          mode: chat
+          input_cost_per_token: 0.0000001250
+          cache_creation_input_token_cost: 0.0000001250
+          cache_read_input_token_cost: 0.0000000125
+          output_cost_per_token: 0.0000004999
+          max_input_tokens: 1015808
+          max_output_tokens: 32768
+          supports_function_calling: true
+          supports_reasoning: true
+          supports_vision: true
+        litellm_params:
+          model: openai/mistral5-nano
+          api_base: http://local-ai.russhome.xyz:8080/v1
+          api_key: "dummy"
+          max_parallel_requests: 4
+
+      - model_name: mistral5-nano-chat
+        model_info:
+          mode: chat
+          input_cost_per_token: 0.0000001250
+          cache_creation_input_token_cost: 0.0000001250
+          cache_read_input_token_cost: 0.0000000125
+          output_cost_per_token: 0.0000004999
+          max_input_tokens: 1015808
+          max_output_tokens: 32768
+          supports_function_calling: true
+          supports_vision: true
+        litellm_params:
+          model: openai/mistral5-nano-chat
+          api_base: http://local-ai.russhome.xyz:8080/v1
+          api_key: "dummy"
+          extra_body:
+            chat_template_kwargs:
+              enable_thinking: false
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 1.5
+          repetition_penalty: 1.0
+          order: 1
+          max_parallel_requests: 4
+          timeout: 1800
+
       - model_name: qwen3.8-flash-next
         model_info:
           mode: chat
@@ -155,7 +199,6 @@ data:
           model: openai/deepseek-v4.1-flash
           api_base: https://api.neuralwatt.com/v1
           api_key: os.environ/NEURALWATT_API_KEY
-          order: 2
           max_budget: 1.0
           budget_duration: 1d
           allowed_openai_params:
@@ -320,6 +363,8 @@ data:
         # partial/INCOMPLETE reviews). One-way only: never add a return
         # rung behind the qwen groups.
         - qwen3.8-flash-next-chat:
+            - glm-5.3-flash
+        - mistral5-nano-chat:
             - glm-5.3-flash
     litellm_settings:
       success_callback: ["prometheus"]
