@@ -11,4 +11,5 @@ spec:
     operation: copy
   ref:
     tag: 0.82.0
+    digest: sha256:dd3cc8eb1201a5354f67ff9d8832152ba393de62d2e6a42f5271f51d15189e1d
   url: oci://ghcr.io/stacklok/toolhive/toolhive-operator
