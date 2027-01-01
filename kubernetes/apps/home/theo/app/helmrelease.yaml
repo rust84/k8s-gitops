@@ -32,7 +32,7 @@ spec:
           api:
             image:
               repository: ghcr.io/rust84/theo-api
-              tag: main@sha256:d94850a01dac82bd9152c777de368b9caacc0120331309bd03e93232a5aa6232
+              tag: main@sha256:37e1d9aa7103a104b49780dc706e104186f8a3c7ada08a03bce03780c625433c
             env:
               # Pins the dev-only auth bypass guard off even if AUTH_BYPASS_SUBJECTS
               # ever leaks into the environment.
