@@ -11,4 +11,5 @@ spec:
     operation: copy
   ref:
     tag: 0.82.0
+    digest: sha256:7f24fb64a7abdc360260ce1ba14d2708203d4c74b25bab4cabfad7418cf2643b
   url: oci://ghcr.io/stacklok/toolhive/toolhive-operator-crds
