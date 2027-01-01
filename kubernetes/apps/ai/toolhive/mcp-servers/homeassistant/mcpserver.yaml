@@ -6,7 +6,7 @@ metadata:
   name: homeassistant
   namespace: ai
 spec:
-  image: ghcr.io/homeassistant-ai/ha-mcp:9.5.0
+  image: ghcr.io/homeassistant-ai/ha-mcp:10.1.0@sha256:200115289372e6d5de4977e61c93a13a8d05ea8ab622fcc84cd7698269b3ef91
   transport: stdio
   proxyMode: streamable-http
   proxyPort: 8080
