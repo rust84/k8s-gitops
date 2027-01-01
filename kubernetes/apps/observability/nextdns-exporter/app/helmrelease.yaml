@@ -34,7 +34,7 @@ spec:
           app:
             image:
               repository: ghcr.io/raylas/nextdns-exporter
-              tag: 0.8.0@sha256:17eed3806c98cdbfda136554be07de4eac8dcff8de63391cf8890b171740c49e
+              tag: 0.9.0@sha256:7a24822885c608f5fc054e7c26fe0ebdccffac965505c66e59d4aa46db7fd4f4
             env:
               TZ: "${TZ}"
               NEXTDNS_RESULT_WINDOW: -5m
